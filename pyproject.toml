@@ -6,12 +6,16 @@ authors = [
     {name = "Eleverkhun",email = "Eleverkuhn@users.noreply.github.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<4.0"
 dependencies = [
   "fastapi[standard]",
   "uvicorn==0.38.0",
   "pydantic-settings==2.12.0",
   "httpie==3.2.4",
+  "SQLAlchemy==2.0.45",
+  "psycopg[binary]==3.3.2",
+  "alembic==1.17.2",
+  "loguru==0.7.3",
   "pytest==9.0.2",
 ]
 
