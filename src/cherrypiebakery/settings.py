@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent.parent
 
 
 class Env(BaseSettings):
@@ -25,7 +25,7 @@ class Env(BaseSettings):
     kafka_process_roles: str
     kafka_node_id: str
     kafka_listeners: str
-    kafka_controlled_listener_names: str
+    kafka_controller_listener_names: str
     kafka_advertised_listeners: str
     kafka_controller_quorum_voters: str
 
