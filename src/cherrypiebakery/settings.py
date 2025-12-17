@@ -1,7 +1,8 @@
 import os
-
+import sys
 from pathlib import Path
 
+from loguru import logger
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).parent.parent.parent
@@ -39,6 +40,38 @@ class Env(BaseSettings):
     secret: str
 
     model_config = SettingsConfigDict(env_file=None)
+
+
+class Logger:
+    dir = BASE_DIR.joinpath("logs")
+    format = "[{level}] ({time:YYYY-MM-DD hh:mm:ss A}): {message} at {module}.{function}, line {line}"
+
+    def __init__(self, level: str = "INFO") -> None:
+        self.logger = logger
+        self.level = level
+
+    def get(self):
+        if self.level == "INFO":
+            self._set_info_level()
+        elif self.level == "WARNING":
+            self._set_warning_level()
+        elif self.level == "DEBUG":
+            self._set_debug_level()
+        return self.logger
+
+    def _set_info_level(self) -> None:
+        self.logger.add(self.dir.joinpath("info.log"),
+                        format=self.format,
+                        level="INFO",
+                        filter=lambda record: record["level"].name == "INFO")
+
+    def _set_warning_level(self) -> None:
+        self.logger.add(self.dir.joinpath("warnings.log"),
+                        format=self.format,
+                        level="WARNING")
+
+    def _set_debug_level(self) -> None:
+        self.logger.add(sys.stderr, format=self.format, level="DEBUG")
 
 
 def load_env() -> Env:

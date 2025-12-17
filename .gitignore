@@ -12,3 +12,6 @@ wheels/
 # Env
 .env
 .env.local
+
+# logs
+*.log
