@@ -65,6 +65,8 @@ services:
     env_file:
       - .env
     command: "uvicorn main:app --host ${FASTAPI_HOST} --port ${FASTAPI_PORT} --reload"
+    volumes:
+      - .:/app
     ports:
       - "${FASTAPI_PORT}:8000"
     depends_on:
