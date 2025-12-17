@@ -34,6 +34,10 @@ class Env(BaseSettings):
     fastapi_host: str
     fastapi_port: str
 
+    pythonpath: str
+
+    secret: str
+
     model_config = SettingsConfigDict(env_file=None)
 
 
