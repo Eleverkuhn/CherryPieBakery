@@ -1,14 +1,15 @@
 import uuid
+from typing import override
 
 import redis.asyncio
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, FastAPIUsers, UUIDIDMixin
 from fastapi_users.authentication import (AuthenticationBackend,
                                           BearerTransport,
                                           RedisStrategy)
 from fastapi_users.db import SQLAlchemyUserDatabase
 
-from settings import load_env
+from settings import load_env, Logger
 from data.sql_models import Customer, get_user_db
 
 env = load_env()
@@ -19,15 +20,21 @@ class UserManager(UUIDIDMixin, BaseUserManager[Customer, uuid.UUID]):
     verification_token_secret = env.secret
     # TODO: add logging on register and other built-in methods
 
+    @override
+    async def on_after_register(self,
+                                user: Customer,
+                                request: Request | None = None) -> None:
+        Logger().get().info(f"Customer {user.email} has registered")
+
 
 class Auth:
     token_life_time = 3600
 
     def __init__(self) -> None:
-        self.bearer_transport = BearerTransport(tokenUrl="auth/jwt/login")
+        self.bearer_transport = BearerTransport(tokenUrl="auth/login")
         self.redis = redis.asyncio.from_url(
             f"redis://:{env.redis_password}@{env.redis_host}:{env.redis_port}",
-            decode_response=True
+            decode_responses=True
         )
 
     @property
