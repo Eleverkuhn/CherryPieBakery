@@ -48,13 +48,27 @@ services:
     depends_on:
       - fastapi
 
+  migrations:
+    build: .
+    container_name: migrations
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: "alembic upgrade head"
+    networks:
+      internal:
+
   fastapi:
     build: .
     container_name: fastapi
     env_file:
       - .env
-    command: "uvicorn src.cherrypiebakery.main:app --host ${FASTAPI_HOST} --port ${FASTAPI_PORT}"
+    command: "uvicorn main:app --host ${FASTAPI_HOST} --port ${FASTAPI_PORT} --reload"
     ports:
       - "${FASTAPI_PORT}:8000"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
     networks:
       internal:
