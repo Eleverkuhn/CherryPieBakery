@@ -17,6 +17,9 @@ class Env(BaseSettings):
     postgres_host: str
     postgres_port: str
 
+    postgres_test_db: str
+    postgres_test_port: str
+
     redis_password: str
     redis_host: str
     redis_port: str
