@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+import api
 from models import CustomerCreate, CustomerRead, CustomerUpdate
 from services import Auth
 
@@ -23,3 +24,5 @@ app.include_router(fastapi_users.get_reset_password_router(),
 app.include_router(fastapi_users.get_users_router(CustomerRead,
                                                   CustomerUpdate),
                    tags=["users"])
+
+app.include_router(api.router)
