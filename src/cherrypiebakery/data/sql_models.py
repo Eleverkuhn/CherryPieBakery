@@ -72,6 +72,10 @@ class Customer(SQLAlchemyBaseUserTableUUID, Base):
                                                  cascade="all, delete-orphan")
 
 
+async def get_user_db(session: AsyncSession = Depends(get_async_session)):
+    yield SQLAlchemyUserDatabase(session, Customer)
+
+
 class Address(Base, BaseMixin):
     __tablename__ = "addresses"
 
@@ -85,14 +89,14 @@ class Address(Base, BaseMixin):
                                             cascade="all, delete-orphan")
     orders: Mapped[list["Order"]] = relationship(back_populates="address",
                                                  cascade="all, delete-orphan")
+    customer_info_relation: Mapped[list["AddressToCustomerInfo"]] = relationship(
+        back_populates="customer_info", cascade="all, delete-orphan"
+    )
 
 
-class CustomerInfo(Base):
-    # TODO: Add 'PhoneMixin', add 'Address', add favourite_bakery
+class CustomerInfo(Base, PhoneMixin):
     __tablename__ = "customers_info"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    phone: Mapped[str] = mapped_column(String(FieldLen.phone))
     first_name: Mapped[str] = mapped_column(String(FieldLen.max_name))
     middle_name: Mapped[str] = mapped_column(String(FieldLen.max_name))
     last_name: Mapped[str] = mapped_column(String(FieldLen.max_name))
@@ -100,18 +104,30 @@ class CustomerInfo(Base):
                                              unique=True)
 
     customer: Mapped["Customer"] = relationship(back_populates="info")
+    addresses_relation: Mapped[list["AddressToCustomerInfo"]] = relationship(
+        back_populates="customer_info_id", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
-        CheckConstraint(f"char_length(phone) = {FieldLen.phone}",
-                        name="phone_length"),
+        *PhoneMixin.__table_args__,
         CheckConstraint(f"char_length(first_name) >= {FieldLen.min_name}"),
         CheckConstraint(f"char_length(middle_name) >= {FieldLen.min_name}"),
         CheckConstraint(f"char_length(last_name) >= {FieldLen.min_name}")
     )
 
 
-async def get_user_db(session: AsyncSession = Depends(get_async_session)):
-    yield SQLAlchemyUserDatabase(session, Customer)
+class AddressToCustomerInfo(Base, BaseMixin):
+    __tablename__ = "address_to_customer"
+
+    customer_info_id: Mapped[int] = mapped_column(ForeignKey("customers_info.id"))
+    address_id: Mapped[int] = mapped_column(ForeignKey("addresses.id"))
+
+    customer_info: Mapped["CustomerInfo"] = relationship(
+        back_populates="addresses_relation"
+    )
+    address: Mapped["Address"] = relationship(
+        back_populates="customer_info_relation"
+    )
 
 
 class ItemType(Base, TitleMixin):
@@ -161,7 +177,7 @@ class Drink(Base, ItemMixin):
     drink_type_id: Mapped[int] = mapped_column(ForeignKey("drink_types.id"))
 
     drink_type: Mapped["DrinkType"] = relationship(back_populates="drinks")
-    orders_relation: Mapped["OrderToDrink"] = relationship(
+    orders_relation: Mapped[list["OrderToDrink"]] = relationship(
         back_populates="drink"
     )
 
@@ -184,7 +200,7 @@ class BakeryItem(Base, ItemMixin):
     bakery_type_id: Mapped[int] = mapped_column(ForeignKey("bakery_types.id"))
 
     bakery_type: Mapped["BakeryType"] = relationship(back_populates="bakery")
-    orders_relation: Mapped["OrderToBakeryItem"] = relationship(
+    orders_relation: Mapped[list["OrderToBakeryItem"]] = relationship(
         back_populates="bakery_item"
     )
 
@@ -250,10 +266,10 @@ class Order(Base, BaseMixin, PriceMixin):
     payment: Mapped["Payment"] = relationship(back_populates="orders")
     delivery: Mapped["Delivery"] = relationship(back_populates="orders")
     status: Mapped["Status"] = relationship(back_populates="orders")
-    drinks_relation: Mapped["OrderToDrink"] = relationship(
+    drinks_relation: Mapped[list["OrderToDrink"]] = relationship(
         back_populates="order", cascade="all, delete-orphan"
     )
-    bakery_items_relation: Mapped["OrderToBakeryItem"] = relationship(
+    bakery_items_relation: Mapped[list["OrderToBakeryItem"]] = relationship(
         back_populates="order", cascade="all, delete-orphan"
     )
 
