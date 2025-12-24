@@ -1,9 +1,17 @@
-from datetime import time
+from datetime import datetime, time
 from decimal import Decimal
 
 from fastapi import Depends
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID, SQLAlchemyUserDatabase
-from sqlalchemy import CheckConstraint, String, Integer, DECIMAL, Time, ForeignKey
+from sqlalchemy import (CheckConstraint,
+                        String,
+                        Integer,
+                        DECIMAL,
+                        DateTime,
+                        Time,
+                        Boolean,
+                        ForeignKey,
+                        func)
 from sqlalchemy.orm import (DeclarativeBase,
                             Mapped,
                             mapped_column,
@@ -249,6 +257,11 @@ class Status(Base, TitleMixin):
 class Order(Base, BaseMixin, PriceMixin):
     __tablename__ = "orders"
 
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),
+                                                 server_default=func.now(),
+                                                 nullable=False)
+    finished_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    is_paid: Mapped[bool] = mapped_column(Boolean)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"))
     address_id: Mapped[int] = mapped_column(ForeignKey("addresses.id"))
     payment_id: Mapped[int] = mapped_column(ForeignKey("payments.id",
