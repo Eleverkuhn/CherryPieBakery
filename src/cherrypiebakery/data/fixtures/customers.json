@@ -1,0 +1,8 @@
+[
+  {
+    "id": "c1a1",
+    "email": "john.doe@example.com",
+    "is_active": true,
+    "is_superuser": false
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "region": "California",
+    "city": "Los Angeles",
+    "street": "Sunset Blvd",
+    "apartment": "12B",
+    "postal_code": "90001"
+  }
+]

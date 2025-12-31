@@ -1,0 +1,17 @@
+[
+  {
+    "drink_type_id": 1,
+    "size_id": 1,
+    "markup": "0.00"
+  },
+  {
+    "drink_type_id": 1,
+    "size_id": 2,
+    "markup": "0.50"
+  },
+  {
+    "drink_type_id": 1,
+    "size_id": 3,
+    "markup": "1.00"
+  }
+]
